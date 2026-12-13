@@ -26,7 +26,7 @@ de Computadores, Universidade de Coimbra.
   
 
 ### Ligações (pinout)
-![Diagrama de ligações](doc/diagrama_final.png)
+![Diagrama de ligações](doc/Diagrama_Final_Solar_Tracker-1.png)
 
 ## Instalação
 
