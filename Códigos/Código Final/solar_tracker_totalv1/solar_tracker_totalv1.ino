@@ -1,4 +1,4 @@
-#include <ESP32Servo.h>   // ESP32: era <Servo.h>
+#include <ESP32Servo.h>
 #include <Wire.h>
 #include <WiFi.h>
 #include <WebServer.h>
@@ -7,36 +7,34 @@
 #include <Adafruit_BME680.h>
 
 // ---------- Servos e LDRs (Solar Tracker) ----------
-Servo horizontal;          // Horizontal Servo Motor
+Servo horizontal;
 int servohori          = 90;
 int servohoriLimitHigh = 175;
 int servohoriLimitLow  = 5;
 
-Servo vertical;            // Vertical Servo Motor
+Servo vertical;
 int servovert          = 90;
 int servovertLimitHigh = 175;
 int servovertLimitLow  = 5;
 
-// LDR module connections
-int ldrTopLeft     = 2;    // Top Left LDR      (ESP32: GPIO2, era A0)
-int ldrTopRight    = 3;    // Top Right LDR     (ESP32: GPIO3, era A1)
-int ldrBottomRight = 5;    // Bottom Right LDR  (ESP32: GPIO5, era A2)
-int ldrBottomLeft  = 4;    // Bottom Left LDR   (ESP32: GPIO4, era A3)
+int ldrTopLeft     = 2;
+int ldrTopRight    = 3;
+int ldrBottomRight = 5;
+int ldrBottomLeft  = 4;
 
 unsigned long ultimoTempoTracker = 0;
 
 // ---------- WiFi ----------
 const char* WIFI_SSID = "SolarTracker";
-const char* WIFI_PASS = "solar1234";               // mínimo 8 caracteres
+const char* WIFI_PASS = "solar1234";
 
 // ---------- Pinos I2C (OLED e BME680) ----------
-const int PIN_SDA = 6;    // GPIO06
-const int PIN_SCL = 18;   // GPIO18
+const int PIN_SDA = 6;
+const int PIN_SCL = 18;
 
 // ---------- Pinos dos Botões ----------
-// Se ficarem trocados na breadboard, basta trocar o 20 pelo 21
-const int PIN_BOTAO_ESQ = 20;  // GPIO20 -> andar para trás
-const int PIN_BOTAO_DIR = 21;  // GPIO21 -> andar para a frente
+const int PIN_BOTAO_ESQ = 20;
+const int PIN_BOTAO_DIR = 21;
 
 // ---------- Display OLED ----------
 const int LARGURA_ECRA  = 128;
@@ -54,7 +52,7 @@ bool bmeOk = false;
 WebServer server(80);
 
 // ---------- Tempo de leitura do sensor ----------
-const unsigned long PERIODO_MEDICAO = 3000;   // 3 segundos
+const unsigned long PERIODO_MEDICAO = 3000;
 unsigned long ultimaMedicao = 0;
 unsigned long ultimaLeituraOk = 0;
 bool temLeitura = false;
@@ -166,13 +164,14 @@ async function tick(){
 tick();
 </script></body></html>)rawliteral";
 
-// ---------- Servidor web: funções ----------
 unsigned long numLeituras = 0;
 
+// ---------- handleRoot ----------
 void handleRoot() {
   server.send(200, "text/html; charset=utf-8", INDEX_HTML);
 }
 
+// ---------- handleData ----------
 void handleData() {
   char buf[200];
   long idade = temLeitura ? (long)((millis() - ultimaLeituraOk) / 1000UL) : -1;
@@ -184,27 +183,24 @@ void handleData() {
   server.send(200, "application/json", buf);
 }
 
+// ---------- setup ----------
 void setup() {
   Serial.begin(115200);
 
-  // Configurar servos do Solar Tracker
-  horizontal.attach(22);   // Horizontal servo on pin 22 (ESP32: era 3)
-  vertical.attach(23);     // Vertical servo on pin 23   (ESP32: era 13)
+  horizontal.attach(22);
+  vertical.attach(23);
   horizontal.write(servohori);
   vertical.write(servovert);
   delay(2500);
 
   Wire.begin(PIN_SDA, PIN_SCL);
 
-  // Configurar botões com resistência pull-up interna (LOW quando premido)
   pinMode(PIN_BOTAO_ESQ, INPUT_PULLUP);
   pinMode(PIN_BOTAO_DIR, INPUT_PULLUP);
 
-  // Iniciar o display (se falhar, o site continua a funcionar)
   displayOk = display.begin(SSD1306_SWITCHCAPVCC, ENDERECO_OLED);
   if (!displayOk) Serial.println("Erro: display nao encontrado");
 
-  // Iniciar o sensor (se falhar, o site mostra "sem dados")
   bmeOk = bme.begin(ENDERECO_BME);
   if (!bmeOk) {
     Serial.println("Erro: BME680 nao encontrado");
@@ -218,7 +214,6 @@ void setup() {
 
   if (displayOk) display.setTextColor(SSD1306_WHITE);
 
-  // WiFi do ESP32 + servidor web
   WiFi.mode(WIFI_AP);
   WiFi.setTxPower(WIFI_POWER_8_5dBm);
   WiFi.softAP(WIFI_SSID, WIFI_PASS);
@@ -228,50 +223,46 @@ void setup() {
   Serial.print("Abre no telemovel: http://");
   Serial.println(WiFi.softAPIP());
 
-  // Primeira leitura e desenho inicial (Menu 1)
   lerSensor();
   desenharEcra();
 }
 
+// ---------- loop ----------
 void loop() {
   server.handleClient();
 
-  // 1. Verificar os botões continuamente com debounce completo
   verificarBotoes();
 
-  // 2. Atualizar os valores do sensor a cada 3 segundos
   if (millis() - ultimaMedicao >= PERIODO_MEDICAO) {
     ultimaMedicao = millis();
     lerSensor();
     desenharEcra();
   }
 
-  // 3. Atualizar os LDRs e servos do Solar Tracker a cada 10 ms
   atualizarTracker();
 }
 
+// ---------- atualizarTracker ----------
 void atualizarTracker() {
   int dtime = 10;
   if (millis() - ultimoTempoTracker < (unsigned long)dtime) return;
   ultimoTempoTracker = millis();
 
-  int tl = analogRead(ldrTopLeft);     // Top Left
-  int tr = analogRead(ldrTopRight);    // Top Right
-  int br = analogRead(ldrBottomRight); // Bottom Right
-  int bl = analogRead(ldrBottomLeft);  // Bottom Left
+  int tl = analogRead(ldrTopLeft);
+  int tr = analogRead(ldrTopRight);
+  int br = analogRead(ldrBottomRight);
+  int bl = analogRead(ldrBottomLeft);
 
-  int tol   = 360;  // Tolerance — increase to reduce jitter (ESP32: ADC 0-4095, era 90)
+  int tol = 360;
 
-  // Axis averages
-  int avt = (tl + tr) / 2;   // Top average
-  int avd = (bl + br) / 2;   // Bottom average
-  int avl = (tl + bl) / 2;   // Left average
-  int avr = (tr + br) / 2;   // Right average
+  int avt = (tl + tr) / 2;
+  int avd = (bl + br) / 2;
+  int avl = (tl + bl) / 2;
+  int avr = (tr + br) / 2;
 
-  int dvert  = avt - avd;    // Top-bottom difference
-  int dhoriz = avl - avr;    // Left-right difference
+  int dvert  = avt - avd;
+  int dhoriz = avl - avr;
 
-  // ── Vertical axis (REVERSED for this mechanism) ─────
   if (abs(dvert) > tol) {
     if (avt > avd) {
       servovert = --servovert;
@@ -283,7 +274,6 @@ void atualizarTracker() {
     vertical.write(servovert);
   }
 
-  // ── Horizontal axis (REVERSED for this mechanism) ───
   if (abs(dhoriz) > tol) {
     if (avl > avr) {
       servohori = ++servohori;
@@ -296,11 +286,11 @@ void atualizarTracker() {
   }
 }
 
+// ---------- verificarBotoes ----------
 void verificarBotoes() {
   int leituraEsq = digitalRead(PIN_BOTAO_ESQ);
   int leituraDir = digitalRead(PIN_BOTAO_DIR);
 
-  // --- Botão Esquerda (andar para trás: 3 -> 2 -> 1 -> 3) ---
   if (leituraEsq != ultimaLeituraEsq) {
     ultimoTempoDebounceEsq = millis();
   }
@@ -320,7 +310,6 @@ void verificarBotoes() {
   }
   ultimaLeituraEsq = leituraEsq;
 
-  // --- Botão Direita (andar para a frente: 1 -> 2 -> 3 -> 1) ---
   if (leituraDir != ultimaLeituraDir) {
     ultimoTempoDebounceDir = millis();
   }
@@ -341,6 +330,7 @@ void verificarBotoes() {
   ultimaLeituraDir = leituraDir;
 }
 
+// ---------- lerSensor ----------
 void lerSensor() {
   if (!bmeOk) return;
   if (!bme.performReading()) {
@@ -356,17 +346,16 @@ void lerSensor() {
   numLeituras++;
 }
 
+// ---------- desenharEcra ----------
 void desenharEcra() {
   if (!displayOk) return;
   display.clearDisplay();
 
-  // Indicador discreto do menu no topo direito
   display.setTextSize(1);
   display.setCursor(90, 0);
   display.print(menuAtual);
   display.print("/3");
 
-  // Mostrar apenas a grandeza do menu selecionado
   switch (menuAtual) {
     case 1:
       display.setTextSize(1);
@@ -377,7 +366,7 @@ void desenharEcra() {
       display.setCursor(0, 32);
       display.print(temperatura, 1);
       display.print(" ");
-      display.print((char)247); // símbolo de grau
+      display.print((char)247);
       display.println("C");
       break;
 
