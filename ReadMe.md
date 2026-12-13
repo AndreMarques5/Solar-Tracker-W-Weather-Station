@@ -1,6 +1,6 @@
 # Solar Tracker com Estação Meteorológica
 
-### v1.5 (André Marques + Diogo Faveiro)
+### v1.4 (André Marques + Diogo Faveiro)
 
 Solar tracker de dois eixos controlado por um ESP32-C6. Quatro módulos LDR
 medem a luz em cada quadrante e dois servos de posição orientam os painéis
