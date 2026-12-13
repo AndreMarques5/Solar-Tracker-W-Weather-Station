@@ -5,7 +5,7 @@ const int PIN_SERVO_TOPO = 23;   // GPIO23
 Servo servoTopo;
 
 void setup() {
-  Serial.begin(9600);
+  Serial.begin(115200);
   servoTopo.setPeriodHertz(50);
   int resultado = servoTopo.attach(PIN_SERVO_TOPO);
   Serial.print("attach no pino ");
