@@ -65,3 +65,7 @@ de Computadores, Universidade de Coimbra.
 
 Acabado. Funcional: seguimento da luz, sensor BME680, display com
 3 menus, página web e LED a ligar com a energia produzida pelos paineis.
+
+## Autor
+André | LinkedIn: www.linkedin.com/in/andre-marques-904997399
+
