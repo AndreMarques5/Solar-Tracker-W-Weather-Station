@@ -26,21 +26,6 @@ de Computadores, Universidade de Coimbra.
   
 
 ### Ligações (pinout)
-| Função | GPIO |
-|---|---|
-| LDR cima esquerda | 2 |
-| LDR cima direita | 3 |
-| LDR baixo esquerda | 4 |
-| LDR baixo direita | 5 |
-| I2C SDA (OLED e BME680) | 6 |
-| I2C SCL (OLED e BME680) | 18 |
-| Botão esquerdo | 20 |
-| Botão direito | 21 |
-| Servo horizontal (base) | 22 |
-| Servo vertical (topo) | 23 |
-
-> **Atenção:** o diagrama abaixo está desatualizado no SCL (mostra GPIO 8) e
-> nos botões (mostra GPIO 7 e 14). Usar os pinos da tabela, que são os do código.
 
 ![Diagrama de ligações](doc/Diagrama_Final_Solar_Tracker-1.png)
 
